@@ -19,6 +19,16 @@ enum OrderStatus {
   DELIVERED
   CANCELLED
 }
+enum PaymentMethod {
+  UPI_DEMO
+  CARD_DEMO
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+}
 
 model User {
   id        Int      @id @default(autoincrement())
@@ -65,11 +75,13 @@ model CartItem {
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  userId    Int
-  total     Decimal     @db.Decimal(10, 2)
-  status    OrderStatus @default(PENDING)
-  createdAt DateTime    @default(now())
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  total         Decimal       @db.Decimal(10, 2)
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod?
+  paymentStatus PaymentStatus?
+  createdAt     DateTime      @default(now())
 
   user  User        @relation(fields: [userId], references: [id])
   items OrderItem[]

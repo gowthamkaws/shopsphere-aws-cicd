@@ -144,6 +144,64 @@ app.get("/api/products", async (req, res) => {
 });
 
 // ---------------------------------------------------------------
+// PRODUCT HELPERS (used by create and edit)
+// ---------------------------------------------------------------
+interface ProductInput {
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number;
+  imageUrl: string | null;
+}
+
+// Reads and checks the product fields. Returns null if something is wrong.
+function readProductInput(body: Record<string, unknown>): ProductInput | null {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const price = Number(body.price);
+  const stock = Number(body.stock);
+
+  if (
+    !name ||
+    name.length > 190 ||
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
+  ) {
+    return null;
+  }
+
+  const description =
+    typeof body.description === "string" && body.description.trim()
+      ? body.description.trim()
+      : null;
+
+  const imageUrl =
+    typeof body.imageUrl === "string" && body.imageUrl.trim()
+      ? body.imageUrl.trim()
+      : null;
+
+  // The imageUrl column holds up to 191 characters
+  if (imageUrl && imageUrl.length > 190) {
+    return null;
+  }
+
+  return { name, description, price, stock, imageUrl };
+}
+
+function isForeignKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "P2003"
+  );
+}
+
+const PRODUCT_DETAILS_MESSAGE =
+  "Check the product details: a name, a price above 0, a whole-number stock, and an image link under 190 characters.";
+
+// ---------------------------------------------------------------
 // CREATE PRODUCT - ADMIN ONLY
 // ---------------------------------------------------------------
 app.post("/api/products", authenticate, async (req: AuthRequest, res) => {
@@ -152,31 +210,80 @@ app.post("/api/products", authenticate, async (req: AuthRequest, res) => {
       return res.status(403).json({ message: "Admin access required" });
     }
 
-    const { name, description, price, stock, imageUrl } = req.body;
+    const input = readProductInput(req.body ?? {});
 
-    if (
-      !name ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) <= 0 ||
-      !Number.isInteger(Number(stock)) ||
-      Number(stock) < 0
-    ) {
-      return res.status(400).json({ message: "Invalid product data" });
+    if (!input) {
+      return res.status(400).json({ message: PRODUCT_DETAILS_MESSAGE });
     }
 
-    const product = await prisma.product.create({
-      data: {
-        name,
-        description,
-        price: Number(price),
-        stock: Number(stock),
-        imageUrl
-      }
-    });
+    const product = await prisma.product.create({ data: input });
 
     res.status(201).json(product);
   } catch {
     res.status(500).json({ message: "Product creation failed" });
+  }
+});
+
+// ---------------------------------------------------------------
+// EDIT PRODUCT - ADMIN ONLY
+// ---------------------------------------------------------------
+app.put("/api/products/:id", authenticate, async (req: AuthRequest, res) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const id = Number(req.params.id);
+    const input = readProductInput(req.body ?? {});
+
+    if (!Number.isInteger(id) || !input) {
+      return res.status(400).json({ message: PRODUCT_DETAILS_MESSAGE });
+    }
+
+    const existing = await prisma.product.findUnique({ where: { id } });
+
+    if (!existing) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const product = await prisma.product.update({
+      where: { id },
+      data: input
+    });
+
+    res.json(product);
+  } catch {
+    res.status(500).json({ message: "Product update failed" });
+  }
+});
+
+// ---------------------------------------------------------------
+// DELETE PRODUCT - ADMIN ONLY
+// ---------------------------------------------------------------
+app.delete("/api/products/:id", authenticate, async (req: AuthRequest, res) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    await prisma.product.delete({ where: { id } });
+
+    res.json({ message: "Product deleted" });
+  } catch (error) {
+    if (isForeignKeyError(error)) {
+      return res.status(409).json({
+        message:
+          "This product is in a cart or an order, so it cannot be deleted. Set its stock to 0 instead."
+      });
+    }
+
+    res.status(500).json({ message: "Product deletion failed" });
   }
 });
 
@@ -292,20 +399,37 @@ app.delete("/api/cart/:id", authenticate, async (req: AuthRequest, res) => {
     res.status(500).json({ message: "Unable to remove item" });
   }
 });
-
 // ---------------------------------------------------------------
-// CHECKOUT (create order from cart)
+// CHECKOUT WITH DEMO PAYMENT
 // ---------------------------------------------------------------
 app.post("/api/orders", authenticate, async (req: AuthRequest, res) => {
   try {
-    // Everything inside runs as ONE transaction: all succeed or all fail
+    const { paymentMethod, demoResult } = req.body;
+
+    if (!["UPI_DEMO", "CARD_DEMO", "COD"].includes(paymentMethod)) {
+      return res.status(400).json({ message: "Invalid payment method" });
+    }
+
+    if (
+      paymentMethod !== "COD" &&
+      !["SUCCESS", "FAILURE"].includes(demoResult)
+    ) {
+      return res.status(400).json({ message: "Select a demo payment result" });
+    }
+
+    if (paymentMethod !== "COD" && demoResult === "FAILURE") {
+      return res.status(402).json({
+        message: "Demo payment failed. Your cart is unchanged."
+      });
+    }
+
+    const paymentStatus = paymentMethod === "COD" ? "PENDING" : "SUCCESS";
+
     const order = await prisma.$transaction(async (tx) => {
       const cart = await tx.cart.findUnique({
         where: { userId: req.user!.id },
         include: {
-          items: {
-            include: { product: true }
-          }
+          items: { include: { product: true } }
         }
       });
 
@@ -327,6 +451,8 @@ app.post("/api/orders", authenticate, async (req: AuthRequest, res) => {
         data: {
           userId: req.user!.id,
           total,
+          paymentMethod,
+          paymentStatus,
           items: {
             create: cart.items.map((item) => ({
               productId: item.productId,
@@ -338,7 +464,6 @@ app.post("/api/orders", authenticate, async (req: AuthRequest, res) => {
         include: { items: true }
       });
 
-      // Reduce stock only if enough stock is still there
       for (const item of cart.items) {
         const updated = await tx.product.updateMany({
           where: {
@@ -363,7 +488,7 @@ app.post("/api/orders", authenticate, async (req: AuthRequest, res) => {
     });
 
     res.status(201).json({
-      message: "Order placed successfully",
+      message: "Demo payment successful. Order placed successfully.",
       order
     });
   } catch (error) {

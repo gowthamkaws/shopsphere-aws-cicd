@@ -1,0 +1,505 @@
+/* ---------- Layout ---------- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  flex: 1;
+}
+
+.footer {
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  background: var(--ink);
+  color: #fff;
+}
+
+.topbar__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand::before {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: inset -0.25rem -0.2rem 0 var(--signal-deep);
+}
+
+.topbar :focus-visible {
+  outline-color: var(--signal);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.nav__link {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0.75rem;
+  color: #d6deea;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.nav__link:hover {
+  color: #fff;
+}
+
+.nav__link.is-active {
+  color: #fff;
+}
+
+.nav__link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--signal);
+}
+
+.nav__user {
+  padding: 0 0.5rem 0 0.75rem;
+  color: #fff;
+  font-weight: 600;
+  border-left: 1px solid #36506f;
+  margin-left: 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 1.35rem;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35rem;
+  text-align: center;
+}
+
+/* ---------- Shop ---------- */
+.intro {
+  margin-bottom: 1.75rem;
+}
+
+.search input {
+  width: 100%;
+  max-width: 26rem;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-top: 0.5rem;
+}
+
+.search input:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px #10243e22;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card__media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  background: #e6ebf0;
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card__fallback {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  color: var(--ink-soft);
+}
+
+/* The memorable bit: a price tag with a notched edge */
+.price-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0.9rem;
+  padding: 0.3rem 0.85rem 0.3rem 1.2rem;
+  background: var(--signal);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem;
+}
+
+.card__actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card__actions .btn {
+  flex: 1;
+}
+
+.card__actions .btn--edit {
+  flex: none;
+  width: auto;
+}
+
+.stock {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.stock--out {
+  color: var(--danger);
+}
+
+/* ---------- Buttons and links ---------- */
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--signal);
+  color: var(--ink);
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--signal-deep);
+}
+
+.btn:disabled {
+  background: #e3e8ee;
+  border-color: var(--line);
+  color: #7d8a99;
+  cursor: not-allowed;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: #10243e12;
+}
+
+.btn--quiet {
+  width: auto;
+  border-color: transparent;
+  background: none;
+  color: var(--danger);
+  padding: 0.4rem 0.6rem;
+}
+
+.btn--quiet:hover:not(:disabled) {
+  background: var(--danger-tint);
+}
+
+.panel .btn {
+  width: auto;
+  min-width: 11rem;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Panels, cart, orders ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.75rem;
+}
+
+.panel--narrow {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.lines {
+  margin: 1.25rem 0;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.line__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.line__total {
+  font-weight: 600;
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
+}
+
+.orders {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.order {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.order__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.order__total {
+  margin-left: auto;
+}
+
+.chip {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--teal);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.order__items li {
+  padding: 0.15rem 0;
+}
+
+/* ---------- Forms ---------- */
+.form {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.form input {
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+.form input:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px #10243e22;
+}
+
+.hint {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* ---------- Notices ---------- */
+.notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.notice button {
+  background: none;
+  border: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.notice--ok {
+  background: var(--teal-tint);
+  border-color: var(--teal);
+  color: #0d5c4f;
+}
+
+.notice--error {
+  background: var(--danger-tint);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@media (max-width: 560px) {
+  .line {
+    grid-template-columns: 1fr auto;
+  }
+
+  .line .btn--quiet {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-left: 0;
+  }
+}
+
+/* ---------- Admin: add and edit products ---------- */
+.intro__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn--add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: auto;
+}
+
+.panel--form {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.form textarea {
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.form textarea:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px #10243e22;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.preview {
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #e6ebf0;
+}
