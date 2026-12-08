@@ -1,0 +1,24 @@
+﻿services:
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: shopsphere-api:local
+    container_name: shopsphere-api
+    env_file:
+      - ./server/.env.docker
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    image: shopsphere-frontend:local
+    container_name: shopsphere-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped

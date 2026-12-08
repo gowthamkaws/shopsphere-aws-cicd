@@ -1,6 +1,8 @@
 node_modules
 dist
 .env
-.git
+.env.*
+!.env.example
 coverage
 npm-debug.log
+.git
